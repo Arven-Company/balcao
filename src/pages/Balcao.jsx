@@ -6,7 +6,6 @@ import { TabToggle, BottomSheet } from '../components/ui'
 import Verificacao from './Verificacao'
 import TermosCompra from '../components/fluxo-compra/TermosCompra'
 import PixCompra from '../components/fluxo-compra/PixCompra'
-import ChatDadosCompra from '../components/fluxo-compra/ChatDadosCompra'
 import AguardoCompra from '../components/fluxo-compra/AguardoCompra'
 import ConfirmacaoCompra from '../components/fluxo-compra/ConfirmacaoCompra'
 import TermosVenda from '../components/fluxo-venda/TermosVenda'
@@ -19,7 +18,7 @@ import '../styles/cards.css'
 import '../styles/app-layout.css'
 import '../styles/fluxo-balcao.css'
 
-const FLOW_COMPRA_STEPS = ['Termos', 'PIX', 'Chat', 'Aguardo', 'Confirmação']
+const FLOW_COMPRA_STEPS = ['Termos', 'PIX', 'Aguardo', 'Confirmação']
 const FLOW_VENDA_STEPS = ['Termos', 'Aguardo comprador', 'Stepper', 'Confirmação']
 
 export default function Balcao() {
@@ -35,7 +34,6 @@ export default function Balcao() {
   const [stepperDone, setStepperDone] = useState(false)
   const [filtroCompanhia, setFiltroCompanhia] = useState('')
   const [ordenacao, setOrdenacao] = useState('recentes')
-  const [showChat, setShowChat] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [drawerMode, setDrawerMode] = useState('filter') // 'filter' | 'sort'
 
@@ -62,7 +60,8 @@ export default function Balcao() {
       const raw = sessionStorage.getItem(key)
       if (raw) {
         const s = JSON.parse(raw)
-        if (s.view === 'flow' && s.flowType && s.flowStep) {
+        const maxStep = s.flowType === 'compra' ? FLOW_COMPRA_STEPS.length : FLOW_VENDA_STEPS.length
+        if (s.view === 'flow' && s.flowType && s.flowStep && s.flowStep <= maxStep) {
           setView('flow')
           setFlowType(s.flowType)
           setFlowStep(s.flowStep)
@@ -209,11 +208,8 @@ export default function Balcao() {
           {flowType === 'compra' && flowStep === 2 && (
             <PixCompra pixConfirmed={pixConfirmed} setPixConfirmed={setPixConfirmed} goNextStep={goNextStep} />
           )}
-          {flowType === 'compra' && flowStep === 3 && (
-            <ChatDadosCompra showChat={showChat} setShowChat={setShowChat} goNextStep={goNextStep} />
-          )}
-          {flowType === 'compra' && flowStep === 4 && <AguardoCompra goNextStep={goNextStep} />}
-          {flowType === 'compra' && flowStep === 5 && (
+          {flowType === 'compra' && flowStep === 3 && <AguardoCompra goNextStep={goNextStep} />}
+          {flowType === 'compra' && flowStep === 4 && (
             <ConfirmacaoCompra selectedOffer={selectedOffer} goNextStep={goNextStep} />
           )}
 
@@ -222,7 +218,7 @@ export default function Balcao() {
           )}
           {flowType === 'venda' && flowStep === 2 && <AguardoVenda goNextStep={goNextStep} />}
           {flowType === 'venda' && flowStep === 3 && (
-            <StepperVenda stepperDone={stepperDone} setStepperDone={setStepperDone} showChat={showChat} setShowChat={setShowChat} goNextStep={goNextStep} />
+            <StepperVenda stepperDone={stepperDone} setStepperDone={setStepperDone} goNextStep={goNextStep} />
           )}
           {flowType === 'venda' && flowStep === 4 && (
             <ConfirmacaoVenda selectedOffer={selectedOffer} goNextStep={goNextStep} />
