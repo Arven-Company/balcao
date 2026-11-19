@@ -36,7 +36,7 @@ export default function StatusDisputa({ offer, reason, onDone }) {
           </div>
         </div>
         <p className="disputa-status-footer">
-          Entraremos em contato via e-mail ou chat em até 24 horas úteis com os próximos passos.
+          Entraremos em contato por e-mail em até 24 horas úteis com os próximos passos.
         </p>
       </div>
       <div className="disputa-status-actions">
